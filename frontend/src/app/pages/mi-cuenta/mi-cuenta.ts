@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { catchError, finalize, of, timeout } from 'rxjs';
 import { Membresia } from '../../services/membresia';
@@ -16,6 +16,7 @@ import { Socio } from '../../services/socio';
   styleUrl: './mi-cuenta.scss',
 })
 export class MiCuentaComponent implements OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly cuentaService = inject(MiCuentaService);
   private readonly planService = inject(PlanService);
 
@@ -44,6 +45,7 @@ export class MiCuentaComponent implements OnInit {
       if (this.cargando) {
         this.error = 'No fue posible cargar tu cuenta. Inténtalo de nuevo.';
         this.cargando = false;
+        this.changeDetector.markForCheck();
       }
     }, 12000);
     let pendientes = 4;
@@ -52,6 +54,7 @@ export class MiCuentaComponent implements OnInit {
       if (pendientes === 0) {
         this.cargando = false;
       }
+      this.changeDetector.markForCheck();
     };
     this.cuentaService.perfil().pipe(
       timeout(10000),
@@ -120,9 +123,11 @@ export class MiCuentaComponent implements OnInit {
         this.perfil = perfil;
         this.modalPerfil = false;
         this.mensaje = 'Tus datos fueron actualizados.';
+        this.changeDetector.markForCheck();
       },
       error: (error: { error?: { detail?: string; message?: string } }) => {
         this.error = error.error?.detail || error.error?.message || 'No fue posible actualizar tus datos.';
+        this.changeDetector.markForCheck();
       },
     });
   }
@@ -146,9 +151,11 @@ export class MiCuentaComponent implements OnInit {
       next: () => {
         this.modalPassword = false;
         this.mensaje = 'Contraseña cambiada correctamente.';
+        this.changeDetector.markForCheck();
       },
       error: (error: { error?: { detail?: string; message?: string } }) => {
         this.error = error.error?.detail || error.error?.message || 'No fue posible cambiar la contraseña.';
+        this.changeDetector.markForCheck();
       },
     });
   }
@@ -170,6 +177,7 @@ export class MiCuentaComponent implements OnInit {
       next: () => {
         this.mensaje = 'Plan reservado. Completa la simulación para activar tu membresía.';
         this.planEnProceso = '';
+        this.changeDetector.markForCheck();
         this.cargar();
       },
       error: (error: { error?: { detail?: string; message?: string } }) => {
@@ -177,6 +185,7 @@ export class MiCuentaComponent implements OnInit {
           || error.error?.message
           || 'No fue posible iniciar la inscripción.';
         this.planEnProceso = '';
+        this.changeDetector.markForCheck();
       },
     });
   }
@@ -190,6 +199,7 @@ export class MiCuentaComponent implements OnInit {
       next: () => {
         this.mensaje = 'Pago simulado aprobado. Tu membresía está activa.';
         this.membresiaEnProceso = '';
+        this.changeDetector.markForCheck();
         this.cargar();
       },
       error: (error: { error?: { detail?: string; message?: string } }) => {
@@ -197,6 +207,7 @@ export class MiCuentaComponent implements OnInit {
           || error.error?.message
           || 'No fue posible completar el pago simulado.';
         this.membresiaEnProceso = '';
+        this.changeDetector.markForCheck();
       },
     });
   }
