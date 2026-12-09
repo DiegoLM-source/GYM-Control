@@ -26,6 +26,9 @@ services:
     staticPublishPath: dist/frontend/browser
     routes:
       - type: rewrite
+        source: /
+        destination: /index.csr.html
+      - type: rewrite
         source: /*
         destination: /index.csr.html
     envVars:
