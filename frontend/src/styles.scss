@@ -1,0 +1,306 @@
+// Include theming for Angular Material with `mat.theme()`.
+// This Sass mixin will define CSS variables that are used for styling Angular Material
+// components according to the Material 3 design spec.
+// Learn more about theming and how to use it for your application's
+// custom components at https://material.angular.dev/guide/theming
+@use '@angular/material' as mat;
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, Arial, sans-serif;
+}
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+  color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+  // Reset the user agent margin.
+  margin: 0;
+  height: 100%;
+}
+/* You can add global styles to this file, and also import other style files */
+
+/* =================================
+   MODO OSCURO - GYM CONTROL
+================================= */
+
+.dark-theme {
+  color: #f8fafc !important;
+}
+
+/* Fondo general */
+.dark-theme .content {
+  background: #111827 !important;
+  color: #f8fafc !important;
+}
+
+/* Títulos y textos */
+.dark-theme .content h1,
+.dark-theme .content h2,
+.dark-theme .content h3,
+.dark-theme .content p,
+.dark-theme .content span,
+.dark-theme .content small,
+.dark-theme .content label {
+  color: #f1f5f9;
+}
+
+/* Tarjetas */
+.dark-theme .content mat-card,
+.dark-theme .content .mat-mdc-card {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border: 1px solid #334155;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15) !important;
+  transition: background .3s ease, color .3s ease;
+}
+
+/* Textos dentro de tarjetas */
+.dark-theme .content mat-card h1,
+.dark-theme .content mat-card h2,
+.dark-theme .content mat-card h3,
+.dark-theme .content mat-card p,
+.dark-theme .content mat-card span,
+.dark-theme .content mat-card small {
+  color: #f1f5f9 !important;
+}
+
+/* Descripciones secundarias */
+.dark-theme .content small,
+.dark-theme .content .system-description {
+  color: #aebbd0 !important;
+}
+
+/* Iconos */
+.dark-theme .content mat-icon {
+  color: #93b4ff;
+}
+
+/* Tablas */
+.dark-theme .content table {
+  background: #1e293b;
+}
+
+.dark-theme .content th {
+  color: #cbd5e1 !important;
+  background: #263449;
+}
+
+.dark-theme .content td {
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+/* Campos de búsqueda y formularios */
+.dark-theme .content .mat-mdc-form-field {
+  --mdc-outlined-text-field-input-text-color: #f8fafc;
+  --mdc-outlined-text-field-label-text-color: #cbd5e1;
+  --mdc-outlined-text-field-outline-color: #475569;
+  --mdc-outlined-text-field-hover-outline-color: #93b4ff;
+  --mdc-outlined-text-field-focus-outline-color: #60a5fa;
+}
+
+/* Botones */
+.dark-theme .content button {
+  transition: transform .2s ease, filter .2s ease;
+}
+
+.dark-theme .content button:hover {
+  filter: brightness(1.12);
+}
+
+/* Estados y etiquetas */
+.dark-theme .content .estado {
+  background: #334155;
+  color: #f8fafc !important;
+}
+
+.dark-theme .content .estado.activo {
+  background: #14532d;
+  color: #bbf7d0 !important;
+}
+
+/* Actividad y mensajes */
+.dark-theme .content .empty-state,
+.dark-theme .content .status {
+  color: #f1f5f9;
+}
+
+.dark-theme .sidebar .menu-item,
+.dark-theme .sidebar .menu-item span,
+.dark-theme .sidebar .menu-item .mdc-list-item__primary-text {
+  color: #f8fafc !important;
+}
+
+.dark-theme .sidebar .menu-item mat-icon {
+  color: #93b4ff !important;
+}
+
+.dark-theme .sidebar .menu-title {
+  color: #cbd5e1 !important;
+}
+
+.dark-theme .sidebar .brand-text strong {
+  color: #ffffff !important;
+}
+
+.dark-theme .sidebar .brand-text small {
+  color: #cbd5e1 !important;
+}
+
+.dark-theme .sidebar .sidebar-footer,
+.dark-theme .sidebar .sidebar-footer span {
+  color: #f8fafc !important;
+}
+
+.dark-theme .sidebar .sidebar-footer mat-icon {
+  color: #93b4ff !important;
+}
+
+.dark-theme .sidebar .menu-item.active-menu,
+.dark-theme .sidebar .menu-item.active-menu span,
+.dark-theme .sidebar .menu-item.active-menu .mdc-list-item__primary-text {
+  color: #ffffff !important;
+}
+
+/* =====================================
+   DASHBOARD - TEXTOS MODO OSCURO
+===================================== */
+
+.dark-theme .content .welcome h1 {
+  color: #ffffff !important;
+  font-weight: 700;
+}
+
+.dark-theme .content .welcome p {
+  color: #cbd5e1 !important;
+}
+
+.dark-theme .content .stat-card h2,
+.dark-theme .content .stat-card h3,
+.dark-theme .content .info-card h2,
+.dark-theme .content .info-card h3 {
+  color: #ffffff !important;
+}
+
+.dark-theme .content .stat-card p,
+.dark-theme .content .stat-card small,
+.dark-theme .content .info-card p {
+  color: #cbd5e1 !important;
+}
+
+.dark-theme .content .empty-state p {
+  color: #cbd5e1 !important;
+}
+
+.dark-theme .content .empty-state mat-icon {
+  color: #93b4ff !important;
+}
+
+.dark-theme .content .status span {
+  color: #f8fafc !important;
+}
+
+.dark-theme .content .system-description {
+  color: #cbd5e1 !important;
+}
+
+.dark-theme .topbar .topbar-title {
+  color: #ffffff !important;
+}
+
+.dark-theme .topbar .topbar-subtitle {
+  color: #cbd5e1 !important;
+}
+
+.dark-theme .topbar .user-info strong {
+  color: #ffffff !important;
+}
+
+.dark-theme .topbar .user-info small {
+  color: #cbd5e1 !important;
+}
+
+.content button.mat-mdc-unelevated-button,
+.content button.mat-mdc-raised-button {
+  background-color: #3568e8 !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  font-weight: 600;
+  transition: background-color .25s ease, transform .2s ease;
+}
+
+.content button.mat-mdc-unelevated-button span,
+.content button.mat-mdc-raised-button span,
+.content button.mat-mdc-unelevated-button mat-icon,
+.content button.mat-mdc-raised-button mat-icon {
+  color: #ffffff !important;
+}
+
+.content button.mat-mdc-unelevated-button:hover,
+.content button.mat-mdc-raised-button:hover {
+  background-color: #2454cb !important;
+  transform: translateY(-2px);
+}
+
+.dark-theme .content button.mat-mdc-unelevated-button,
+.dark-theme .content button.mat-mdc-raised-button {
+  background-color: #4779f5 !important;
+  color: #ffffff !important;
+}
+
+.dark-theme .content button.mat-mdc-unelevated-button span,
+.dark-theme .content button.mat-mdc-raised-button span,
+.dark-theme .content button.mat-mdc-unelevated-button mat-icon,
+.dark-theme .content button.mat-mdc-raised-button mat-icon {
+  color: #ffffff !important;
+}
+
+.dark-theme .content button.mat-mdc-unelevated-button:hover,
+.dark-theme .content button.mat-mdc-raised-button:hover {
+  background-color: #6290ff !important;
+}
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}

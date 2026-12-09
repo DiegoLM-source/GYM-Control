@@ -1,0 +1,133 @@
+<section class="users-page">
+  <header class="heading">
+    <div>
+      <span class="eyebrow">ACCESO AL SISTEMA</span>
+      <h1>Usuarios</h1>
+      <p>Crea cuentas de trabajadores y administra accesos.</p>
+    </div>
+    <button class="primary" (click)="modalAbierto = true; error = ''">Nueva cuenta</button>
+  </header>
+
+  <div class="notice success" *ngIf="mensaje">{{ mensaje }}</div>
+  <div class="notice error" *ngIf="error && !modalAbierto" role="alert">{{ error }}</div>
+
+  <section class="panel">
+    <p class="empty" *ngIf="cargando">Cargando usuarios…</p>
+    <div class="table-wrap" *ngIf="!cargando">
+      <table>
+        <thead>
+          <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acción</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let usuario of usuarios">
+            <td>{{ usuario.nombre }}</td>
+            <td>{{ usuario.correo }}</td>
+            <td>{{ nombreRol(usuario.rol) }}</td>
+            <td><span class="status" [class.off]="!usuario.activo">{{ usuario.activo ? 'Activo' : 'Inactivo' }}</span></td>
+            <td>
+              <div class="account-actions" *ngIf="usuario.id !== auth.currentUser()?.id">
+                <button class="secondary" (click)="cambiarEstado(usuario)">
+                  {{ usuario.activo ? 'Desactivar' : 'Activar' }}
+                </button>
+                <button class="secondary" *ngIf="usuario.rol !== 'SOCIO'" (click)="abrirCambiarRol(usuario)">Rol</button>
+                <button class="secondary" (click)="abrirRestablecerPassword(usuario)">Contraseña</button>
+              </div>
+              <span *ngIf="usuario.id === auth.currentUser()?.id">Sesión actual</span>
+            </td>
+          </tr>
+          <tr *ngIf="usuarios.length === 0"><td colspan="5" class="empty">No hay cuentas registradas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-heading">
+      <div>
+        <h2>Habilitar acceso a socios existentes</h2>
+        <p>Asocia una cuenta de socio a una ficha creada previamente.</p>
+      </div>
+    </div>
+    <p class="empty" *ngIf="!cargando && sociosSinCuenta.length === 0">
+      No hay fichas disponibles para habilitar.
+    </p>
+    <div class="table-wrap" *ngIf="!cargando && sociosSinCuenta.length > 0">
+      <table>
+        <thead>
+          <tr><th>Socio</th><th>Correo de acceso</th><th>Documento</th><th>Acción</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let socio of sociosSinCuenta">
+            <td>{{ socio.nombre }} {{ socio.apellido }}</td>
+            <td>{{ socio.correo }}</td>
+            <td>{{ socio.documento }}</td>
+            <td>
+              <button class="secondary" (click)="abrirHabilitarCuentaSocio(socio)">
+                Habilitar acceso
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
+
+<div class="overlay" *ngIf="modalAbierto">
+  <form class="dialog" (ngSubmit)="crear()">
+    <header>
+      <div><h2>Nueva cuenta interna</h2><p>El registro público solo crea cuentas de socio.</p></div>
+      <button type="button" class="close" (click)="modalAbierto = false">×</button>
+    </header>
+    <label>Nombre<input name="nombre" required maxlength="120" [(ngModel)]="formulario.nombre"></label>
+    <label>Correo electrónico<input name="correo" type="email" required maxlength="254" [(ngModel)]="formulario.correo"></label>
+    <label>Contraseña temporal (mínimo 8 caracteres)<input name="password" type="password" required minlength="8" maxlength="72" [(ngModel)]="formulario.password"></label>
+    <label>Rol<select name="rol" [(ngModel)]="formulario.rol"><option value="TRABAJADOR">Trabajador</option><option value="ADMINISTRADOR">Administrador</option></select></label>
+    <p class="notice error" *ngIf="error" role="alert">{{ error }}</p>
+    <footer>
+      <button type="button" class="secondary" (click)="modalAbierto = false" [disabled]="guardando">Cancelar</button>
+      <button class="primary" [disabled]="guardando">{{ guardando ? 'Creando…' : 'Crear cuenta' }}</button>
+    </footer>
+  </form>
+</div>
+
+<div class="overlay" *ngIf="socioParaHabilitar">
+  <form class="dialog" (ngSubmit)="habilitarCuentaSocio()">
+    <header>
+      <div>
+        <h2>Habilitar cuenta de socio</h2>
+        <p>{{ socioParaHabilitar.nombre }} {{ socioParaHabilitar.apellido }} · {{ socioParaHabilitar.correo }}</p>
+      </div>
+
+      <div class="overlay" *ngIf="usuarioParaPassword">
+        <form class="dialog" (ngSubmit)="restablecerPassword()">
+          <header><div><h2>Restablecer contraseña</h2><p>{{ usuarioParaPassword.nombre }} · {{ usuarioParaPassword.correo }}</p></div><button type="button" class="close" (click)="usuarioParaPassword = null">×</button></header>
+          <label>Contraseña nueva<input name="passwordUsuario" type="password" required minlength="8" maxlength="72" [(ngModel)]="passwordUsuario"></label>
+          <p class="notice error" *ngIf="error" role="alert">{{ error }}</p>
+          <footer><button type="button" class="secondary" (click)="usuarioParaPassword = null" [disabled]="guardando">Cancelar</button><button class="primary" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Restablecer' }}</button></footer>
+        </form>
+      </div>
+
+      <div class="overlay" *ngIf="usuarioParaRol">
+        <form class="dialog" (ngSubmit)="cambiarRol()">
+          <header><div><h2>Cambiar rol</h2><p>{{ usuarioParaRol.nombre }}</p></div><button type="button" class="close" (click)="usuarioParaRol = null">×</button></header>
+          <label>Rol<select name="rolUsuario" [(ngModel)]="rolUsuario"><option value="TRABAJADOR">Trabajador</option><option value="ADMINISTRADOR">Administrador</option></select></label>
+          <p class="notice error" *ngIf="error" role="alert">{{ error }}</p>
+          <footer><button type="button" class="secondary" (click)="usuarioParaRol = null" [disabled]="guardando">Cancelar</button><button class="primary" [disabled]="guardando">Guardar rol</button></footer>
+        </form>
+      </div>
+      <button type="button" class="close" (click)="cerrarHabilitarCuentaSocio()">×</button>
+    </header>
+    <p>El socio iniciará sesión con el correo de su ficha y esta contraseña inicial.</p>
+    <label>
+      Contraseña inicial (mínimo 8 caracteres)
+      <input name="passwordSocio" type="password" required minlength="8" maxlength="72"
+        autocomplete="new-password" [(ngModel)]="passwordSocio">
+    </label>
+    <p class="notice error" *ngIf="error" role="alert">{{ error }}</p>
+    <footer>
+      <button type="button" class="secondary" (click)="cerrarHabilitarCuentaSocio()" [disabled]="guardando">Cancelar</button>
+      <button class="primary" [disabled]="guardando">{{ guardando ? 'Habilitando…' : 'Habilitar cuenta' }}</button>
+    </footer>
+  </form>
+</div>

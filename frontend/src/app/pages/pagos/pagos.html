@@ -1,0 +1,284 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Pagos</h1>
+      <p>Consulta el historial de pagos y registra pagos informados por el gimnasio.</p>
+    </div>
+
+    <div class="payment-note">
+      Los registros de esta aplicación son académicos: no se conecta una pasarela ni se realiza ningún cobro real.
+    </div>
+
+    <button class="btn-secondary" type="button" (click)="exportarCsv()" [disabled]="pagosFiltrados.length === 0">
+      <span class="material-symbols-outlined">download</span>
+      Exportar CSV
+    </button>
+    <button class="btn-primary" (click)="abrirModal()">
+      <span class="material-symbols-outlined">add</span>
+      Registrar pago
+    </button>
+  </div>
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <span class="material-symbols-outlined">payments</span>
+      </div>
+      <div>
+        <span class="stat-label">Total recaudado</span>
+        <h2>{{ formatoMoneda(totalRecaudado) }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <span class="material-symbols-outlined">receipt_long</span>
+      </div>
+      <div>
+        <span class="stat-label">Pagos registrados</span>
+        <h2>{{ totalPagos }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon purple">
+        <span class="material-symbols-outlined">pending_actions</span>
+      </div>
+      <div>
+        <span class="stat-label">Membresías sin pago</span>
+        <h2>{{ membresiasDisponibles.length }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="alert success" *ngIf="mensaje">
+    <span class="material-symbols-outlined">check_circle</span>
+    {{ mensaje }}
+    <button (click)="mensaje = ''">×</button>
+  </div>
+
+  <div class="alert error" *ngIf="error && !mostrarModal">
+    <span class="material-symbols-outlined">error</span>
+    {{ error }}
+    <button (click)="error = ''">×</button>
+  </div>
+
+  <div class="content-card">
+
+    <div class="filters">
+
+      <div class="search-box">
+        <span class="material-symbols-outlined">search</span>
+        <input
+          type="text"
+          placeholder="Buscar por socio, documento o plan..."
+          [(ngModel)]="busqueda">
+      </div>
+
+      <select [(ngModel)]="filtroMetodo">
+        <option value="">Todos los métodos</option>
+        <option value="EFECTIVO">Efectivo</option>
+        <option value="TRANSFERENCIA">Transferencia bancaria</option>
+        <option value="TARJETA_DEBITO">Tarjeta débito</option>
+        <option value="TARJETA_CREDITO">Tarjeta crédito</option>
+        <option value="SIMULACION">Simulación académica</option>
+      </select>
+
+      <button class="btn-secondary" (click)="limpiarFiltros()">
+        Limpiar
+      </button>
+
+    </div>
+
+    <div class="loading" *ngIf="cargando">
+      Cargando pagos...
+    </div>
+
+    <div class="table-container" *ngIf="!cargando">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Socio</th>
+            <th>Documento</th>
+            <th>Plan</th>
+            <th>Valor</th>
+            <th>Método de pago</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let pago of pagosFiltrados">
+
+            <td>
+              <div class="member-cell">
+                <div class="avatar">
+                  {{ pago.nombreSocio.charAt(0) }}
+                </div>
+                <strong>{{ pago.nombreSocio }}</strong>
+              </div>
+            </td>
+
+            <td>{{ pago.documentoSocio }}</td>
+
+            <td>{{ pago.nombrePlan }}</td>
+
+            <td class="amount">
+              {{ formatoMoneda(pago.valor) }}
+            </td>
+
+            <td>
+              {{ nombreMetodo(pago.metodoPago) }}
+            </td>
+
+            <td>{{ formatoFecha(pago.fechaPago) }}</td>
+
+            <td>
+              <span class="status-badge">
+                {{ pago.estado }}
+              </span>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="pagosFiltrados.length === 0">
+            <td colspan="7" class="empty-state">
+              <span class="material-symbols-outlined">receipt_long</span>
+              <strong>No se encontraron pagos</strong>
+              <p>No hay pagos que coincidan con la búsqueda.</p>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- MODAL DE REGISTRO -->
+
+<div class="modal-overlay" *ngIf="mostrarModal">
+
+  <div class="modal">
+
+    <div class="modal-header">
+      <div>
+        <h2>Registrar pago</h2>
+        <p>Completa la información del pago.</p>
+      </div>
+
+      <button class="close-btn" (click)="cerrarModal()">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <div class="alert error" *ngIf="error">
+        {{ error }}
+      </div>
+
+      <div class="form-group">
+
+        <label>Membresía</label>
+
+        <select
+          [(ngModel)]="membresiaSeleccionada"
+          [disabled]="guardando">
+
+          <option value="">Selecciona una membresía</option>
+
+          <option
+            *ngFor="let membresia of membresiasDisponibles"
+            [value]="membresia.id">
+
+            {{ membresia.nombreSocio }} -
+            {{ membresia.nombrePlan }} -
+            {{ formatoMoneda(membresia.precioContratado) }}
+
+          </option>
+
+        </select>
+
+        <small *ngIf="membresiasDisponibles.length === 0">
+          No hay membresías pendientes de pago.
+        </small>
+
+      </div>
+
+      <div class="membership-preview" *ngIf="membresiaActual">
+
+        <div>
+          <span>Socio</span>
+          <strong>{{ membresiaActual.nombreSocio }}</strong>
+        </div>
+
+        <div>
+          <span>Plan</span>
+          <strong>{{ membresiaActual.nombrePlan }}</strong>
+        </div>
+
+        <div>
+          <span>Valor a pagar</span>
+          <strong class="preview-price">
+            {{ formatoMoneda(membresiaActual.precioContratado) }}
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="form-group">
+
+        <label>Método de pago</label>
+
+        <select [(ngModel)]="metodoPago" [disabled]="guardando">
+          <option value="EFECTIVO">Efectivo</option>
+          <option value="TRANSFERENCIA">Transferencia bancaria</option>
+          <option value="TARJETA_DEBITO">Tarjeta débito</option>
+          <option value="TARJETA_CREDITO">Tarjeta crédito</option>
+        </select>
+
+      </div>
+
+      <div class="payment-note">
+        <span class="material-symbols-outlined">info</span>
+        El pago se registrará por el valor completo de la membresía.
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button
+        class="btn-secondary"
+        (click)="cerrarModal()"
+        [disabled]="guardando">
+        Cancelar
+      </button>
+
+      <button
+        class="btn-primary"
+        (click)="registrarPago()"
+        [disabled]="guardando || !membresiaSeleccionada">
+
+        <span class="material-symbols-outlined">payments</span>
+
+        {{ guardando ? 'Registrando...' : 'Confirmar pago' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

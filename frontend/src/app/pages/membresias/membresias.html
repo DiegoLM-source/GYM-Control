@@ -1,0 +1,336 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Membresías</h1>
+      <p>Administra las membresías y suscripciones de los socios.</p>
+    </div>
+
+    <button *ngIf="esAdministrador" class="btn-primary" (click)="abrirFormulario()">
+      <span class="material-symbols-outlined">add</span>
+      Nueva membresía
+    </button>
+  </div>
+
+  @if (mensajeExito) {
+    <div class="alert alert-success">
+      <span class="material-symbols-outlined">check_circle</span>
+      {{ mensajeExito }}
+      <button class="alert-close" (click)="mensajeExito = ''">×</button>
+    </div>
+  }
+
+  @if (mensajeError && !modalAbierto) {
+    <div class="alert alert-error">
+      <span class="material-symbols-outlined">error</span>
+      {{ mensajeError }}
+      <button class="alert-close" (click)="mensajeError = ''">×</button>
+    </div>
+  }
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon icon-total">
+        <span class="material-symbols-outlined">card_membership</span>
+      </div>
+      <div>
+        <span class="stat-label">Total membresías</span>
+        <h2>{{ totalMembresias }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon icon-active">
+        <span class="material-symbols-outlined">check_circle</span>
+      </div>
+      <div>
+        <span class="stat-label">Activas</span>
+        <h2>{{ membresiasActivas }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon icon-expired">
+        <span class="material-symbols-outlined">pending_actions</span>
+      </div>
+      <div>
+        <span class="stat-label">Pendientes de pago</span>
+        <h2>{{ membresiasPendientesPago }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon icon-expired">
+        <span class="material-symbols-outlined">event_busy</span>
+      </div>
+      <div>
+        <span class="stat-label">Vencidas</span>
+        <h2>{{ membresiasVencidas }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon icon-cancelled">
+        <span class="material-symbols-outlined">cancel</span>
+      </div>
+      <div>
+        <span class="stat-label">Canceladas</span>
+        <h2>{{ membresiasCanceladas }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="content-card">
+
+    <div class="table-toolbar">
+      <div class="toolbar-title">
+        <h3>Listado de membresías</h3>
+        <span>{{ membresiasFiltradas.length }} registros</span>
+      </div>
+
+      <div class="toolbar-filters">
+
+        <div class="search-box">
+          <span class="material-symbols-outlined">search</span>
+          <input
+            type="text"
+            placeholder="Buscar socio o plan..."
+            [(ngModel)]="busqueda"
+          />
+        </div>
+
+        <select [(ngModel)]="filtroEstado" class="filter-select">
+          <option value="TODOS">Todos los estados</option>
+          <option value="ACTIVA">Activas</option>
+          <option value="PENDIENTE_PAGO">Pendientes de pago</option>
+          <option value="VENCIDA">Vencidas</option>
+          <option value="CANCELADA">Canceladas</option>
+        </select>
+
+      </div>
+    </div>
+
+    @if (cargando) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Cargando membresías...</p>
+      </div>
+    } @else {
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>SOCIO</th>
+              <th>PLAN</th>
+              <th>DURACIÓN</th>
+              <th>INICIO</th>
+              <th>VENCIMIENTO</th>
+              <th>PRECIO</th>
+              <th>ESTADO</th>
+              <th *ngIf="esAdministrador">ACCIONES</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (membresia of membresiasFiltradas; track membresia.id) {
+              <tr>
+
+                <td *ngIf="esAdministrador">
+                  <div class="member-info">
+                    <div class="avatar">
+                      {{ membresia.nombreSocio.charAt(0).toUpperCase() }}
+                    </div>
+                    <div>
+                      <strong>{{ membresia.nombreSocio }}</strong>
+                      <small>{{ membresia.documentoSocio }}</small>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="plan-name">{{ membresia.nombrePlan }}</span>
+                </td>
+
+                <td>{{ membresia.duracionDiasContratada }} días</td>
+
+                <td>{{ formatearFecha(membresia.fechaInicio) }}</td>
+
+                <td>{{ formatearFecha(membresia.fechaVencimiento) }}</td>
+
+                <td class="price">
+                  {{ formatearPrecio(membresia.precioContratado) }}
+                </td>
+
+                <td>
+                  <span class="status-badge"
+                    [ngClass]="obtenerClaseEstado(membresia.estado)">
+                    {{ membresia.estado }}
+                  </span>
+                </td>
+
+                <td>
+                  @if (esAdministrador && (membresia.estado === 'ACTIVA' || membresia.estado === 'PENDIENTE_PAGO')) {
+                    <button
+                      class="btn-icon btn-danger"
+                      title="Cancelar membresía"
+                      (click)="cancelarMembresia(membresia)">
+                      <span class="material-symbols-outlined">cancel</span>
+                    </button>
+                  } @else {
+                    <span class="no-actions">—</span>
+                  }
+                </td>
+
+              </tr>
+            } @empty {
+              <tr>
+                <td                 [attr.colspan]="esAdministrador ? 8 : 7">
+                  <div class="empty-state">
+                    <span class="material-symbols-outlined">card_membership</span>
+                    <h3>No hay membresías</h3>
+                    <p>
+                      No se encontraron registros con los filtros seleccionados.
+                    </p>
+                  </div>
+                </td>
+              </tr>
+            }
+
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </div>
+
+</div>
+
+
+@if (modalAbierto) {
+  <div class="modal-overlay" (click)="cerrarFormulario()">
+
+    <div class="modal-card" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <h2>Nueva membresía</h2>
+          <p>Asigna un plan a uno de los socios registrados.</p>
+        </div>
+
+        <button class="close-button" (click)="cerrarFormulario()">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+
+        @if (mensajeError && modalAbierto) {
+          <div class="alert alert-error">
+            <span class="material-symbols-outlined">error</span>
+            {{ mensajeError }}
+          </div>
+        }
+
+        <div class="form-group">
+          <label for="socio">Socio <span>*</span></label>
+
+          <select id="socio" [(ngModel)]="socioSeleccionado">
+            <option value="">Selecciona un socio</option>
+
+            @for (socio of sociosActivos; track socio.id) {
+              <option [value]="socio.id">
+                {{ socio.nombre }} {{ socio.apellido }} - {{ socio.documento }}
+              </option>
+            }
+          </select>
+
+          @if (sociosActivos.length === 0) {
+            <small class="field-hint">
+              No hay socios activos disponibles.
+            </small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="plan">Plan <span>*</span></label>
+
+          <select id="plan" [(ngModel)]="planSeleccionado">
+            <option value="">Selecciona un plan</option>
+
+            @for (plan of planes; track plan.id) {
+              <option [value]="plan.id">
+                {{ plan.nombre }} - {{ formatearPrecio(plan.precio) }}
+                ({{ plan.duracionDias }} días)
+              </option>
+            }
+          </select>
+
+          @if (planes.length === 0) {
+            <small class="field-hint">
+              No hay planes activos disponibles.
+            </small>
+          }
+        </div>
+
+        @if (planSeleccionado) {
+          @for (plan of planes; track plan.id) {
+            @if (plan.id === planSeleccionado) {
+              <div class="plan-summary">
+                <div>
+                  <span>Plan seleccionado</span>
+                  <strong>{{ plan.nombre }}</strong>
+                </div>
+
+                <div>
+                  <span>Duración</span>
+                  <strong>{{ plan.duracionDias }} días</strong>
+                </div>
+
+                <div>
+                  <span>Precio</span>
+                  <strong>{{ formatearPrecio(plan.precio) }}</strong>
+                </div>
+              </div>
+            }
+          }
+        }
+
+        <div class="info-message">
+          <span class="material-symbols-outlined">info</span>
+          La fecha de inicio, vencimiento y precio contratado se guardarán
+          automáticamente al registrar la membresía.
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button
+          class="btn-secondary"
+          (click)="cerrarFormulario()"
+          [disabled]="guardando">
+          Cancelar
+        </button>
+
+        <button
+          class="btn-primary"
+          (click)="guardarMembresia()"
+          [disabled]="guardando || sociosActivos.length === 0 || planes.length === 0">
+
+          @if (guardando) {
+            <span class="spinner-small"></span>
+            Registrando...
+          } @else {
+            <span class="material-symbols-outlined">save</span>
+            Registrar membresía
+          }
+
+        </button>
+      </div>
+
+    </div>
+  </div>
+}

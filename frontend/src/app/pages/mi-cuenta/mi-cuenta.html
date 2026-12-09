@@ -1,0 +1,130 @@
+<section class="member-page">
+  <header class="welcome">
+    <div>
+      <span class="eyebrow">PORTAL DEL SOCIO</span>
+      <h1>Hola{{ perfil ? ', ' + perfil.nombre : '' }}</h1>
+      <p>Consulta tu membresía y los planes disponibles.</p>
+    </div>
+    <button class="secondary" (click)="cargar()" [disabled]="cargando">Actualizar</button>
+  </header>
+
+  <div class="notice success" *ngIf="mensaje" role="status">{{ mensaje }}</div>
+  <div class="notice error" *ngIf="error" role="alert">{{ error }}</div>
+
+  <div class="loading" *ngIf="cargando">Cargando tu cuenta…</div>
+
+  <ng-container *ngIf="!cargando">
+    <section class="panel profile" *ngIf="perfil">
+      <div>
+        <span class="eyebrow">MIS DATOS</span>
+        <h2>{{ perfil.nombre }} {{ perfil.apellido }}</h2>
+      </div>
+      <div><span>Documento</span><strong>{{ perfil.documento }}</strong></div>
+      <div><span>Correo</span><strong>{{ perfil.correo }}</strong></div>
+      <div><span>Teléfono</span><strong>{{ perfil.telefono || '—' }}</strong></div>
+      <div class="profile-actions">
+        <button class="secondary" type="button" (click)="abrirPerfil()">Editar perfil</button>
+        <button class="secondary" type="button" (click)="abrirPassword()">Cambiar contraseña</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">TU SUSCRIPCIÓN</span>
+          <h2>Mis membresías</h2>
+        </div>
+      </div>
+
+      <div class="empty" *ngIf="membresias.length === 0">
+        Aún no tienes membresías. Elige un plan para comenzar.
+      </div>
+
+      <article class="membership" *ngFor="let membresia of membresias">
+        <div>
+          <strong>{{ membresia.nombrePlan }}</strong>
+          <span>{{ formatoPrecio(membresia.precioContratado) }} · {{ membresia.duracionDiasContratada }} días</span>
+          <small>
+            {{ formatoFecha(membresia.fechaInicio) }}
+            <ng-container *ngIf="membresia.fechaVencimiento">
+              – {{ formatoFecha(membresia.fechaVencimiento) }}
+            </ng-container>
+          </small>
+        </div>
+        <div class="membership-action">
+          <span class="status" [class.pending]="membresia.estado === 'PENDIENTE_PAGO'">
+            {{ membresia.estado === 'PENDIENTE_PAGO' ? 'PENDIENTE DE PAGO' : membresia.estado }}
+          </span>
+          <button *ngIf="membresia.estado === 'PENDIENTE_PAGO'"
+            class="primary" (click)="simularPago(membresia)"
+            [disabled]="membresiaEnProceso === membresia.id">
+            {{ membresiaEnProceso === membresia.id ? 'Procesando…' : 'Simular pago' }}
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel simulation-note">
+      <strong>Entorno académico: pago simulado</strong>
+      <p>Al confirmar, se registra una aprobación ficticia y se activa la membresía. No ingreses datos de tarjeta; no se realiza ningún cobro.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">ELIGE TU PLAN</span>
+          <h2>Planes disponibles</h2>
+        </div>
+      </div>
+      <div class="plans">
+        <article class="plan" *ngFor="let plan of planes">
+          <h3>{{ plan.nombre }}</h3>
+          <strong>{{ formatoPrecio(plan.precio) }}</strong>
+          <span>{{ plan.duracionDias }} días</span>
+          <button class="primary" (click)="contratar(plan)"
+            [disabled]="!!planEnProceso || membresiaActiva || !!pagoPendiente">
+            {{ planEnProceso === plan.id ? 'Reservando…' : 'Seleccionar plan' }}
+          </button>
+        </article>
+        <p class="empty" *ngIf="planes.length === 0">No hay planes disponibles en este momento.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">HISTORIAL</span>
+          <h2>Mis pagos simulados</h2>
+        </div>
+      </div>
+      <div class="empty" *ngIf="pagos.length === 0">Todavía no tienes pagos registrados.</div>
+      <div class="payment" *ngFor="let pago of pagos">
+        <div><strong>{{ pago.nombrePlan }}</strong><span>{{ formatoFechaHora(pago.fechaPago) }}</span></div>
+        <strong>{{ formatoPrecio(pago.valor) }}</strong>
+        <span class="status">{{ pago.estado }}</span>
+      </div>
+    </section>
+  </ng-container>
+</section>
+
+<div class="overlay" *ngIf="modalPerfil">
+  <form class="dialog" (ngSubmit)="guardarPerfil()">
+    <header><div><h2>Editar perfil</h2><p>Actualiza tus datos personales.</p></div><button type="button" class="close" (click)="modalPerfil = false">×</button></header>
+    <label>Nombre<input name="nombre" required maxlength="80" [(ngModel)]="formularioPerfil.nombre"></label>
+    <label>Apellido<input name="apellido" required maxlength="80" [(ngModel)]="formularioPerfil.apellido"></label>
+    <label>Teléfono<input name="telefono" maxlength="40" [(ngModel)]="formularioPerfil.telefono"></label>
+    <p class="notice error" *ngIf="error" role="alert">{{ error }}</p>
+    <footer><button type="button" class="secondary" (click)="modalPerfil = false">Cancelar</button><button class="primary">Guardar</button></footer>
+  </form>
+</div>
+
+<div class="overlay" *ngIf="modalPassword">
+  <form class="dialog" (ngSubmit)="cambiarPassword()">
+    <header><div><h2>Cambiar contraseña</h2><p>La nueva contraseña debe tener al menos 8 caracteres.</p></div><button type="button" class="close" (click)="modalPassword = false">×</button></header>
+    <label>Contraseña actual<input name="passwordActual" type="password" required [(ngModel)]="formularioPassword.actual"></label>
+    <label>Nueva contraseña<input name="passwordNueva" type="password" required minlength="8" maxlength="72" [(ngModel)]="formularioPassword.nueva"></label>
+    <label>Confirmar nueva contraseña<input name="passwordConfirmar" type="password" required minlength="8" maxlength="72" [(ngModel)]="formularioPassword.confirmar"></label>
+    <p class="notice error" *ngIf="error" role="alert">{{ error }}</p>
+    <footer><button type="button" class="secondary" (click)="modalPassword = false">Cancelar</button><button class="primary">Cambiar contraseña</button></footer>
+  </form>
+</div>

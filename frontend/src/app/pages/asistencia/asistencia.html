@@ -1,0 +1,11 @@
+<section class="page">
+  <header class="heading"><div><span class="eyebrow">CONTROL DE ACCESO</span><h1>Asistencia</h1><p>Registra y consulta las visitas de los socios.</p></div><label class="date-field">Fecha<input type="date" [(ngModel)]="fecha" (change)="cargar()"></label></header>
+  <div class="notice success" *ngIf="mensaje">{{ mensaje }}</div><div class="notice error" *ngIf="error">{{ error }}</div>
+  <section class="panel checkin"><div><h2>Registrar entrada</h2><p>Solo aparecen socios activos con membresía vigente.</p></div>
+    <form (ngSubmit)="registrar()"><select name="socio" required [(ngModel)]="socioId"><option value="">Selecciona un socio</option><option *ngFor="let socio of sociosElegibles" [value]="socio.id">{{ socio.nombre }} {{ socio.apellido }} · {{ socio.documento }}</option></select><input name="observacion" [(ngModel)]="observacion" placeholder="Nota opcional"><button class="primary" [disabled]="guardando || !socioId">{{ guardando ? 'Registrando…' : 'Registrar asistencia' }}</button></form>
+    <small *ngIf="!cargando && sociosElegibles.length === 0">No hay socios con membresía activa.</small>
+  </section>
+  <section class="panel"><div class="panel-title"><div><h2>Registro del día</h2><p>{{ asistencias.length }} entradas</p></div><button class="secondary" (click)="cargar()">Actualizar</button></div>
+    <div *ngIf="cargando" class="empty">Cargando asistencias…</div><div class="table-wrap" *ngIf="!cargando"><table><thead><tr><th>Socio</th><th>Hora</th><th>Observación</th></tr></thead><tbody><tr *ngFor="let item of asistencias"><td>{{ item.nombreSocio }}</td><td>{{ hora(item.fechaHora) }}</td><td>{{ item.observacion || '—' }}</td></tr><tr *ngIf="asistencias.length === 0"><td colspan="3" class="empty">No hay asistencias para esta fecha.</td></tr></tbody></table></div>
+  </section>
+</section>

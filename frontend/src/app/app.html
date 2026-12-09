@@ -1,0 +1,95 @@
+@if (currentUser) {
+  <mat-sidenav-container
+    class="layout"
+    [class.dark-theme]="darkMode">
+
+  <mat-sidenav [mode]="isMobile ? 'over' : 'side'" [opened]="sidenavOpened" class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">
+        <mat-icon>fitness_center</mat-icon>
+      </div>
+      <div class="brand-text">
+        <strong>GYM CONTROL</strong>
+        <small>MANAGEMENT SYSTEM</small>
+      </div>
+    </div>
+
+    <div class="menu-title">MENÚ PRINCIPAL</div>
+
+    <mat-nav-list>
+      @for (item of menuItems; track item.label) {
+        <a
+          mat-list-item
+          class="menu-item"
+          [routerLink]="item.route"
+          routerLinkActive="active-menu"
+          [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }">
+
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+
+    <div class="sidebar-footer">
+      <mat-icon>settings</mat-icon>
+      <span>Configuración</span>
+    </div>
+
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main-content">
+
+    <mat-toolbar class="topbar">
+
+      @if (isMobile) {
+        <button mat-icon-button (click)="toggleSidenav()" aria-label="Abrir menú">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+
+      <div class="page-context">
+        <span class="topbar-title">{{ pageContextTitle }}</span>
+        <span class="topbar-subtitle">{{ currentUser.rol === 'SOCIO' ? 'Gestiona tu membresía' : 'Gestiona tu gimnasio' }}</span>
+      </div>
+
+      <span class="spacer"></span>
+
+      <button
+        mat-icon-button
+        class="theme-button"
+        (click)="toggleTheme()"
+        [attr.aria-label]="darkMode ? 'Activar modo claro' : 'Activar modo oscuro'">
+
+        <mat-icon>
+          {{ darkMode ? 'light_mode' : 'dark_mode' }}
+        </mat-icon>
+      </button>
+
+      <div class="user-profile">
+        <div class="avatar">
+          <mat-icon>person</mat-icon>
+        </div>
+
+        <div class="user-info">
+          <strong>{{ currentUser.nombre }}</strong>
+          <small>{{ roleLabel }}</small>
+        </div>
+      </div>
+      <button mat-icon-button (click)="cerrarSesion()" aria-label="Cerrar sesión">
+        <mat-icon>logout</mat-icon>
+      </button>
+
+    </mat-toolbar>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </mat-sidenav-content>
+
+</mat-sidenav-container>
+} @else {
+  <router-outlet></router-outlet>
+}

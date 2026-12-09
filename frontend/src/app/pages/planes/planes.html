@@ -1,0 +1,265 @@
+<div class="planes-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Planes de membresía</h1>
+      <p>Administra los planes, precios y duración de las membresías.</p>
+    </div>
+
+    <button *ngIf="esAdministrador" class="btn-primary" (click)="abrirFormulario()">
+      <mat-icon>add</mat-icon>
+      Nuevo plan
+    </button>
+  </div>
+
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <div class="summary-icon blue">
+        <mat-icon>card_membership</mat-icon>
+      </div>
+      <div>
+        <span>Total de planes</span>
+        <h2>{{ planes.length }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon green">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+      <div>
+        <span>Planes activos</span>
+        <h2>{{ planesActivos }}</h2>
+      </div>
+    </div>
+
+    <div class="summary-card">
+      <div class="summary-icon orange">
+        <mat-icon>pause_circle</mat-icon>
+      </div>
+      <div>
+        <span>Planes inactivos</span>
+        <h2>{{ planesInactivos }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="table-container">
+
+    <div class="table-header">
+      <div>
+        <h2>Listado de planes</h2>
+        <p>Consulta y administra los planes disponibles.</p>
+      </div>
+
+      <button class="btn-secondary" (click)="cargarPlanes()">
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+    </div>
+
+    @if (cargando) {
+      <div class="empty-state">
+        <mat-icon>hourglass_empty</mat-icon>
+        <p>Cargando planes...</p>
+      </div>
+    } @else if (error) {
+      <div class="empty-state">
+        <mat-icon>error_outline</mat-icon>
+        <p>No fue posible cargar los planes.</p>
+        <button class="btn-primary" (click)="cargarPlanes()">Reintentar</button>
+      </div>
+    } @else if (planes.length === 0) {
+      <div class="empty-state">
+        <mat-icon>inventory_2</mat-icon>
+        <p>No hay planes registrados.</p>
+        <button *ngIf="esAdministrador" class="btn-primary" (click)="abrirFormulario()">Crear primer plan</button>
+      </div>
+    } @else {
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre del plan</th>
+              <th>Duración</th>
+              <th>Precio actual</th>
+              <th>Estado</th>
+              <th *ngIf="esAdministrador">Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (plan of planes; track plan.id) {
+              <tr>
+                <td *ngIf="esAdministrador">
+                  <strong>{{ plan.nombre }}</strong>
+                </td>
+
+                <td>{{ plan.duracionDias }} días</td>
+
+                <td class="price">
+                  {{ formatearPrecio(plan.precio) }}
+                </td>
+
+                <td>
+                  <span class="status" [class.active]="plan.activo"
+                    [class.inactive]="!plan.activo">
+                    {{ plan.activo ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="actions">
+                    <button class="action-btn edit"
+                      title="Editar plan"
+                      (click)="editarPlan(plan)">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+
+                    <button class="action-btn history"
+                      title="Historial de precios"
+                      (click)="verHistorial(plan)">
+                      <mat-icon>history</mat-icon>
+                    </button>
+
+                    <button class="action-btn toggle"
+                      [title]="plan.activo ? 'Desactivar' : 'Activar'"
+                      (click)="cambiarEstado(plan)">
+                      <mat-icon>
+                        {{ plan.activo ? 'toggle_on' : 'toggle_off' }}
+                      </mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+  </div>
+
+  @if (mostrarFormulario) {
+    <div class="modal-overlay" (click)="cerrarFormulario()">
+      <div class="modal" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <h2>{{ editando ? 'Editar plan' : 'Nuevo plan' }}</h2>
+            <p>Completa la información del plan.</p>
+          </div>
+
+          <button class="close-btn" (click)="cerrarFormulario()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <form (ngSubmit)="guardarPlan()">
+
+          <label>Nombre del plan</label>
+          <input
+            type="text"
+            name="nombre"
+            [(ngModel)]="formulario.nombre"
+            placeholder="Ej. Mensual"
+            maxlength="80"
+            required
+          />
+
+          <label>Duración en días</label>
+          <input
+            type="number"
+            name="duracionDias"
+            [(ngModel)]="formulario.duracionDias"
+            min="1"
+            required
+          />
+
+          <label>Precio</label>
+          <input
+            type="number"
+            name="precio"
+            [(ngModel)]="formulario.precio"
+            min="1"
+            step="0.01"
+            required
+          />
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary"
+              (click)="cerrarFormulario()">
+              Cancelar
+            </button>
+
+            <button type="submit" class="btn-primary">
+              {{ editando ? 'Guardar cambios' : 'Crear plan' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (mostrarHistorial && planSeleccionado) {
+    <div class="modal-overlay" (click)="cerrarHistorial()">
+      <div class="modal history-modal" (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <h2>Historial de precios</h2>
+            <p>{{ planSeleccionado.nombre }}</p>
+          </div>
+
+          <button class="close-btn" (click)="cerrarHistorial()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <div class="current-price">
+          <span>Precio actual</span>
+          <strong>{{ formatearPrecio(planSeleccionado.precio) }}</strong>
+        </div>
+
+        @if (!planSeleccionado.historialPrecios?.length) {
+          <div class="empty-history">
+            <mat-icon>history</mat-icon>
+            <p>Este plan todavía no tiene cambios de precio.</p>
+          </div>
+        } @else {
+          <div class="history-list">
+            @for (cambio of planSeleccionado.historialPrecios; track $index) {
+              <div class="history-item">
+                <div class="history-dot"></div>
+
+                <div class="history-info">
+                  <strong>
+                    {{ formatearPrecio(cambio.precioAnterior) }}
+                    →
+                    {{ formatearPrecio(cambio.precioNuevo) }}
+                  </strong>
+
+                  <span>
+                    {{ cambio.fechaCambio | date:'dd/MM/yyyy HH:mm' }}
+                  </span>
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button class="btn-primary" (click)="cerrarHistorial()">
+            Cerrar
+          </button>
+        </div>
+
+      </div>
+    </div>
+  }
+
+</div>

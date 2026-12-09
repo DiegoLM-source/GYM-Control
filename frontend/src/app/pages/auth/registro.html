@@ -1,0 +1,49 @@
+<main class="auth-page">
+  <section class="auth-card register-card">
+    <div class="brand-mark">GYM CONTROL</div>
+    <h1>Crear cuenta de socio</h1>
+    <p class="intro">Regístrate para consultar planes y gestionar tu membresía.</p>
+
+    <div class="error" role="alert" *ngIf="error">{{ error }}</div>
+
+    <form (ngSubmit)="registrar()">
+      <div class="fields">
+        <div>
+          <label for="nombre">Nombre</label>
+          <input id="nombre" name="nombre" required maxlength="80"
+            autocomplete="given-name" [(ngModel)]="formulario.nombre">
+        </div>
+        <div>
+          <label for="apellido">Apellido</label>
+          <input id="apellido" name="apellido" required maxlength="80"
+            autocomplete="family-name" [(ngModel)]="formulario.apellido">
+        </div>
+        <div>
+          <label for="documento">Documento</label>
+          <input id="documento" name="documento" required maxlength="40"
+            [(ngModel)]="formulario.documento">
+        </div>
+        <div>
+          <label for="telefono">Teléfono</label>
+          <input id="telefono" name="telefono" maxlength="40"
+            autocomplete="tel" [(ngModel)]="formulario.telefono">
+        </div>
+      </div>
+
+      <label for="correo">Correo electrónico</label>
+      <input id="correo" name="correo" type="email" required maxlength="254"
+        autocomplete="email" [(ngModel)]="formulario.correo">
+
+      <label for="password">Contraseña (mínimo 8 caracteres)</label>
+      <input id="password" name="password" type="password" required minlength="8"
+        maxlength="72" autocomplete="new-password" [(ngModel)]="formulario.password">
+
+      <button class="primary" type="submit" [disabled]="enviando">
+        {{ enviando ? 'Creando cuenta…' : 'Crear cuenta' }}
+      </button>
+    </form>
+
+    <p class="alternate">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+    <p class="demo-note">El registro no solicita ni almacena datos de tarjetas.</p>
+  </section>
+</main>

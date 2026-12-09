@@ -1,0 +1,7 @@
+.run/
+.env
+.env.*
+!.env.example
+**/target/
+**/node_modules/
+/frontend/public/runtime-config.js

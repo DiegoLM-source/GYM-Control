@@ -1,0 +1,121 @@
+<div class="dashboard">
+
+  <div class="welcome">
+    <div>
+      <span class="eyebrow">RESUMEN GENERAL</span>
+      <h1>Dashboard</h1>
+      <p>Resumen operativo del gimnasio para hoy.</p>
+    </div>
+
+    <div class="date-label">
+      <mat-icon>calendar_today</mat-icon>
+      <span>{{ hoy | date:'dd/MM/yyyy' }}</span>
+    </div>
+  </div>
+
+  @if (cargando) {
+    <div class="loading-state">
+      <mat-icon class="loading-icon">sync</mat-icon>
+      <p>Cargando estadísticas...</p>
+    </div>
+  } @else if (error) {
+    <div class="error-state">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error }}</span>
+      <button type="button" (click)="cargarDatos()">Reintentar</button>
+    </div>
+  } @else {
+
+    <section class="stats">
+      <mat-card class="stat-card">
+        <div class="stat-top"><div class="stat-icon blue"><mat-icon>groups</mat-icon></div><span class="stat-tag">SOCIOS</span></div>
+        <p>Socios registrados</p><h2>{{ totalSocios }}</h2><small>{{ sociosActivos }} activos · {{ sociosInactivos }} inactivos</small>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-top"><div class="stat-icon green"><mat-icon>card_membership</mat-icon></div><span class="stat-tag">VIGENTES</span></div>
+        <p>Membresías activas</p><h2>{{ membresiasActivas }}</h2><small>Acceso habilitado</small>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-top"><div class="stat-icon orange"><mat-icon>pending_actions</mat-icon></div><span class="stat-tag">PENDIENTES</span></div>
+        <p>Esperando pago</p><h2>{{ membresiasPendientes }}</h2><small>{{ membresiasVencidas }} vencidas</small>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-top"><div class="stat-icon orange"><mat-icon>notification_important</mat-icon></div><span class="stat-tag">PRÓXIMAS</span></div>
+        <p>Membresías por vencer</p><h2>{{ membresiasPorVencer }}</h2><small>Vencen en los próximos 7 días</small>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-top"><div class="stat-icon purple"><mat-icon>event_available</mat-icon></div><span class="stat-tag">HOY</span></div>
+        <p>Asistencias</p><h2>{{ asistenciasHoy }}</h2><small>Entradas registradas hoy</small>
+      </mat-card>
+
+      <mat-card class="stat-card" *ngIf="esAdministrador">
+        <div class="stat-top"><div class="stat-icon blue"><mat-icon>payments</mat-icon></div><span class="stat-tag">PAGOS</span></div>
+        <p>Total recaudado</p><h2>{{ formatoMoneda(totalRecaudado) }}</h2><small>Incluye pagos simulados</small>
+      </mat-card>
+    </section>
+
+    <section class="bottom-grid">
+
+      <mat-card class="info-card">
+        <div class="card-heading">
+          <div>
+            <span class="eyebrow">BASE DE CLIENTES</span>
+            <h3>Actividad de socios</h3>
+          </div>
+          <div class="heading-icon">
+            <mat-icon>groups</mat-icon>
+          </div>
+        </div>
+
+        <div class="progress-info">
+          <span>Porcentaje de socios activos</span>
+          <strong>{{ porcentajeActivos }}%</strong>
+        </div>
+
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            [style.width.%]="porcentajeActivos">
+          </div>
+        </div>
+
+        <div class="legend">
+          <span><i class="dot active-dot"></i> Activos: {{ sociosActivos }}</span>
+          <span><i class="dot inactive-dot"></i> Inactivos: {{ sociosInactivos }}</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="info-card">
+        <div class="card-heading">
+          <div>
+            <span class="eyebrow">SISTEMA</span>
+            <h3>Estado general</h3>
+          </div>
+          <div class="heading-icon">
+            <mat-icon>monitor_heart</mat-icon>
+          </div>
+        </div>
+
+        <div class="status">
+          <mat-icon>check_circle</mat-icon>
+          <div>
+            <strong>Datos actualizados</strong>
+            <small>Socios, membresías y asistencias cargados correctamente.</small>
+          </div>
+        </div>
+
+        <div class="system-detail">
+          <span>Asistencias de hoy</span>
+          <strong>{{ asistenciasHoy }} registros</strong>
+        </div>
+      </mat-card>
+
+    </section>
+
+  }
+
+</div>
