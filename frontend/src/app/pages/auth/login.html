@@ -6,7 +6,7 @@
 
     <div class="error" role="alert" *ngIf="error">{{ error }}</div>
 
-    <form (ngSubmit)="iniciarSesion()">
+    <form ngNativeValidate (ngSubmit)="iniciarSesion()">
       <label for="correo">Correo electrónico</label>
       <input id="correo" name="correo" type="email" required
         autocomplete="email" [(ngModel)]="correo">

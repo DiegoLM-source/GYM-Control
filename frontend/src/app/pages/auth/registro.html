@@ -6,7 +6,7 @@
 
     <div class="error" role="alert" *ngIf="error">{{ error }}</div>
 
-    <form (ngSubmit)="registrar()">
+    <form ngNativeValidate (ngSubmit)="registrar()">
       <div class="fields">
         <div>
           <label for="nombre">Nombre</label>
