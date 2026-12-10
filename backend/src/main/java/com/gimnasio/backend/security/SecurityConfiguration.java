@@ -95,13 +95,9 @@ public class SecurityConfiguration {
     }
 
     private static boolean isPublicAuthRequest(HttpServletRequest request) {
-        String contextPath = request.getContextPath();
-        String requestUri = request.getRequestURI();
-        String path = requestUri.startsWith(contextPath)
-                ? requestUri.substring(contextPath.length())
-                : requestUri;
+        String path = request.getRequestURI();
         return HttpMethod.POST.matches(request.getMethod())
-                && (path.equals("/api/auth/registro") || path.equals("/api/auth/login"));
+                && (path.endsWith("/api/auth/registro") || path.endsWith("/api/auth/login"));
     }
 
     @Bean
