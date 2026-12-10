@@ -20,8 +20,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -30,7 +28,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfiguration {
-    private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfiguration.class);
 
     @Bean
     PasswordEncoder passwordEncoder() {
@@ -98,20 +95,13 @@ public class SecurityConfiguration {
     }
 
     private static boolean isPublicAuthRequest(HttpServletRequest request) {
-        boolean matches = HttpMethod.POST.matches(request.getMethod())
-                && (isPublicAuthPath(request.getRequestURI())
-                || isPublicAuthPath(request.getServletPath())
-                || isPublicAuthPath(request.getPathInfo()));
-        if ("POST".equals(request.getMethod())) {
-            LOGGER.info(
-                    "Auth route matcher method={} uri={} servletPath={} pathInfo={} matched={}",
-                    request.getMethod(),
-                    request.getRequestURI(),
-                    request.getServletPath(),
-                    request.getPathInfo(),
-                    matches);
+        if (!HttpMethod.POST.matches(request.getMethod())) {
+            return false;
         }
-        return matches;
+
+        return isPublicAuthPath(request.getRequestURI())
+                || isPublicAuthPath(request.getServletPath())
+                || isPublicAuthPath(request.getPathInfo());
     }
 
     private static boolean isPublicAuthPath(String path) {
