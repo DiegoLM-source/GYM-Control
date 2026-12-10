@@ -8,6 +8,20 @@ import { API_URL } from './api-url';
 
 const MI_CUENTA_URL = `${API_URL}/mi-cuenta`;
 
+export interface EjercicioRutina {
+  dia: string;
+  nombre: string;
+  series: number;
+  repeticiones: number;
+  notas: string;
+}
+
+export interface RutinaEntrenamiento {
+  socioId: string;
+  ejercicios: EjercicioRutina[];
+  actualizadaEn: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class MiCuentaService {
   private readonly http = inject(HttpClient);
@@ -33,6 +47,32 @@ export class MiCuentaService {
       `${MI_CUENTA_URL}/membresias/${membresiaId}/pago-simulado`,
       {},
     );
+  }
+
+  renovarMembresia(membresiaId: string, planId: string): Observable<Membresia> {
+    return this.http.post<Membresia>(
+      `${MI_CUENTA_URL}/membresias/${membresiaId}/renovar`,
+      { planId },
+    );
+  }
+
+  cancelarMembresia(membresiaId: string): Observable<Membresia> {
+    return this.http.patch<Membresia>(
+      `${MI_CUENTA_URL}/membresias/${membresiaId}/cancelar`,
+      {},
+    );
+  }
+
+  rutina(): Observable<RutinaEntrenamiento | null> {
+    return this.http.get<RutinaEntrenamiento | null>(`${MI_CUENTA_URL}/rutina`);
+  }
+
+  guardarRutina(ejercicios: EjercicioRutina[]): Observable<RutinaEntrenamiento> {
+    return this.http.put<RutinaEntrenamiento>(`${MI_CUENTA_URL}/rutina`, { ejercicios });
+  }
+
+  eliminarRutina(): Observable<void> {
+    return this.http.delete<void>(`${MI_CUENTA_URL}/rutina`);
   }
 
   actualizarPerfil(datos: { nombre: string; apellido: string; telefono: string }): Observable<Socio> {

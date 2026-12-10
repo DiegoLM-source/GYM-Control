@@ -12,6 +12,7 @@ export interface Membresia {
 
   planId: string;
   nombrePlan: string;
+  renovacionDeMembresiaId?: string | null;
 
   duracionDiasContratada: number;
 
@@ -20,7 +21,7 @@ export interface Membresia {
 
   precioContratado: number;
 
-  estado: 'PENDIENTE_PAGO' | 'ACTIVA' | 'VENCIDA' | 'CANCELADA';
+  estado: 'PENDIENTE_PAGO' | 'ACTIVA' | 'PROGRAMADA' | 'VENCIDA' | 'CANCELADA';
 }
 
 export interface CrearMembresiaRequest {

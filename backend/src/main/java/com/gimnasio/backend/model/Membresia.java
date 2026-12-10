@@ -18,6 +18,7 @@ public class Membresia {
 
     private String planId;
     private String nombrePlan;
+    private String renovacionDeMembresiaId;
 
     private int duracionDiasContratada;
 
@@ -77,6 +78,14 @@ public class Membresia {
 
     public void setNombrePlan(String nombrePlan) {
         this.nombrePlan = nombrePlan;
+    }
+
+    public String getRenovacionDeMembresiaId() {
+        return renovacionDeMembresiaId;
+    }
+
+    public void setRenovacionDeMembresiaId(String renovacionDeMembresiaId) {
+        this.renovacionDeMembresiaId = renovacionDeMembresiaId;
     }
 
     public int getDuracionDiasContratada() {

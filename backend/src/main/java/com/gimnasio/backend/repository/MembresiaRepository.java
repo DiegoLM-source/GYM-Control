@@ -10,6 +10,8 @@ public interface MembresiaRepository extends MongoRepository<Membresia, String> 
 
     List<Membresia> findBySocioId(String socioId);
 
+    List<Membresia> findByRenovacionDeMembresiaId(String membresiaId);
+
     List<Membresia> findByEstado(String estado);
 
     boolean existsBySocioIdAndEstado(String socioId, String estado);

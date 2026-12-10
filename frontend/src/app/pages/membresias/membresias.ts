@@ -130,6 +130,10 @@ export class MembresiasComponent implements OnInit {
     return this.membresias.filter(m => m.estado === 'PENDIENTE_PAGO').length;
   }
 
+  get membresiasProgramadas(): number {
+    return this.membresias.filter(m => m.estado === 'PROGRAMADA').length;
+  }
+
   get sociosActivos(): Socio[] {
     return this.socios.filter(
       socio => socio.estado === 'ACTIVO'
@@ -199,7 +203,7 @@ export class MembresiasComponent implements OnInit {
   }
 
   cancelarMembresia(membresia: Membresia): void {
-    if (!['ACTIVA', 'PENDIENTE_PAGO'].includes(membresia.estado) || !membresia.id) {
+    if (!['ACTIVA', 'PENDIENTE_PAGO', 'PROGRAMADA'].includes(membresia.estado) || !membresia.id) {
       return;
     }
 
@@ -222,7 +226,7 @@ export class MembresiasComponent implements OnInit {
         console.error('Error al cancelar membresía:', error);
 
         this.mensajeError =
-          error.error?.message || 'No fue posible cancelar la membresía.';
+          error.error?.detail || error.error?.message || 'No fue posible cancelar la membresía.';
 
         this.cdr.markForCheck();
       }
@@ -255,6 +259,8 @@ export class MembresiasComponent implements OnInit {
     switch (estado) {
       case 'ACTIVA':
         return 'estado-activa';
+      case 'PROGRAMADA':
+        return 'estado-programada';
       case 'VENCIDA':
         return 'estado-vencida';
       case 'CANCELADA':

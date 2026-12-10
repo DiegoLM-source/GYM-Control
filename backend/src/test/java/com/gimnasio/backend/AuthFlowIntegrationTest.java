@@ -8,6 +8,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -84,6 +85,76 @@ class AuthFlowIntegrationTest {
         assertEquals(
                 unique + "@example.test",
                 objectMapper.readTree(ownProfile.body()).path("correo").asText());
+
+        HttpResponse<String> emptyRoutine = client.send(
+                HttpRequest.newBuilder(uri("/api/mi-cuenta/rutina"))
+                        .header("Authorization", "Bearer " + token)
+                        .GET()
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(204, emptyRoutine.statusCode());
+
+        String routineBody = objectMapper.writeValueAsString(Map.of(
+                "ejercicios",
+                List.of(Map.of(
+                        "dia", "Lunes",
+                        "nombre", "Sentadilla",
+                        "series", 4,
+                        "repeticiones", 10,
+                        "notas", "Peso moderado"))));
+        HttpResponse<String> savedRoutine = client.send(
+                HttpRequest.newBuilder(uri("/api/mi-cuenta/rutina"))
+                        .header("Authorization", "Bearer " + token)
+                        .header("Content-Type", "application/json")
+                        .PUT(HttpRequest.BodyPublishers.ofString(routineBody))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, savedRoutine.statusCode(), savedRoutine.body());
+        assertEquals(
+                "Sentadilla",
+                objectMapper.readTree(savedRoutine.body())
+                        .path("ejercicios").get(0).path("nombre").asText());
+
+        String invalidRoutineBody = objectMapper.writeValueAsString(Map.of(
+                "ejercicios",
+                List.of(Map.of(
+                        "dia", "Funday",
+                        "nombre", "",
+                        "series", 0,
+                        "repeticiones", 101,
+                        "notas", ""))));
+        HttpResponse<String> invalidRoutine = client.send(
+                HttpRequest.newBuilder(uri("/api/mi-cuenta/rutina"))
+                        .header("Authorization", "Bearer " + token)
+                        .header("Content-Type", "application/json")
+                        .PUT(HttpRequest.BodyPublishers.ofString(invalidRoutineBody))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(400, invalidRoutine.statusCode(), invalidRoutine.body());
+
+        String otherUnique = UUID.randomUUID().toString();
+        HttpResponse<String> otherRegistration = client.send(
+                HttpRequest.newBuilder(uri("/api/auth/registro"))
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(
+                                Map.of(
+                                        "nombre", "Otro",
+                                        "apellido", "Socio",
+                                        "documento", otherUnique,
+                                        "correo", otherUnique + "@example.test",
+                                        "telefono", "3000000001",
+                                        "password", "secure-pass-123"))))
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(201, otherRegistration.statusCode());
+        String otherToken = objectMapper.readTree(otherRegistration.body()).path("token").asText();
+        HttpResponse<String> otherRoutine = client.send(
+                HttpRequest.newBuilder(uri("/api/mi-cuenta/rutina"))
+                        .header("Authorization", "Bearer " + otherToken)
+                        .GET()
+                        .build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(204, otherRoutine.statusCode());
 
         HttpResponse<String> deniedAdminData = client.send(
                 HttpRequest.newBuilder(uri("/api/usuarios"))

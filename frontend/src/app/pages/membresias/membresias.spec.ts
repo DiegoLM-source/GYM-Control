@@ -44,4 +44,24 @@ describe('MembresiasComponent', () => {
 
     expect(component.membresiasPendientesPago).toBe(1);
   });
+
+  it('counts a paid renewal that is waiting to start', () => {
+    component.membresias = [
+      {
+        socioId: 'socio-1',
+        nombreSocio: 'Ana García',
+        documentoSocio: '12345',
+        planId: 'plan-1',
+        nombrePlan: 'Mensual',
+        duracionDiasContratada: 30,
+        fechaInicio: '2030-01-01',
+        fechaVencimiento: '2030-01-30',
+        precioContratado: 50000,
+        estado: 'PROGRAMADA',
+      },
+    ];
+
+    expect(component.membresiasProgramadas).toBe(1);
+    expect(component.obtenerClaseEstado('PROGRAMADA')).toBe('estado-programada');
+  });
 });

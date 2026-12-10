@@ -51,6 +51,16 @@
     </div>
 
     <div class="stat-card">
+      <div class="stat-icon icon-scheduled">
+        <span class="material-symbols-outlined">event</span>
+      </div>
+      <div>
+        <span class="stat-label">Programadas</span>
+        <h2>{{ membresiasProgramadas }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card">
       <div class="stat-icon icon-expired">
         <span class="material-symbols-outlined">pending_actions</span>
       </div>
@@ -104,6 +114,7 @@
         <select [(ngModel)]="filtroEstado" class="filter-select">
           <option value="TODOS">Todos los estados</option>
           <option value="ACTIVA">Activas</option>
+          <option value="PROGRAMADA">Programadas</option>
           <option value="PENDIENTE_PAGO">Pendientes de pago</option>
           <option value="VENCIDA">Vencidas</option>
           <option value="CANCELADA">Canceladas</option>
@@ -173,7 +184,7 @@
                 </td>
 
                 <td>
-                  @if (esAdministrador && (membresia.estado === 'ACTIVA' || membresia.estado === 'PENDIENTE_PAGO')) {
+                  @if (esAdministrador && (membresia.estado === 'ACTIVA' || membresia.estado === 'PENDIENTE_PAGO' || membresia.estado === 'PROGRAMADA')) {
                     <button
                       class="btn-icon btn-danger"
                       title="Cancelar membresía"

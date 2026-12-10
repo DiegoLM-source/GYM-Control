@@ -32,10 +32,10 @@
       }
     </mat-nav-list>
 
-    <div class="sidebar-footer">
+    <button class="sidebar-footer" type="button" (click)="abrirConfiguracion()">
       <mat-icon>settings</mat-icon>
       <span>Configuración</span>
-    </div>
+    </button>
 
   </mat-sidenav>
 
@@ -90,6 +90,40 @@
   </mat-sidenav-content>
 
 </mat-sidenav-container>
+
+  @if (settingsOpen) {
+    <div class="settings-overlay" (click)="cerrarConfiguracion()">
+      <section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title"
+        (click)="$event.stopPropagation()">
+        <header>
+          <div>
+            <span class="menu-title">PREFERENCIAS</span>
+            <h2 id="settings-title">Configuración</h2>
+          </div>
+          <button mat-icon-button type="button" (click)="cerrarConfiguracion()" aria-label="Cerrar configuración">
+            <mat-icon>close</mat-icon>
+          </button>
+        </header>
+        <div class="settings-option">
+          <div>
+            <strong>Apariencia</strong>
+            <small>{{ darkMode ? 'Modo oscuro activo' : 'Modo claro activo' }}</small>
+          </div>
+          <button mat-stroked-button type="button" (click)="toggleTheme()">
+            {{ darkMode ? 'Usar modo claro' : 'Usar modo oscuro' }}
+          </button>
+        </div>
+        @if (currentUser.rol === 'SOCIO') {
+          <a class="settings-link" routerLink="/mi-cuenta" [queryParams]="{ section: 'ajustes' }"
+            (click)="cerrarConfiguracion()">
+            <mat-icon>manage_accounts</mat-icon>
+            <span>Perfil y seguridad</span>
+            <mat-icon>chevron_right</mat-icon>
+          </a>
+        }
+      </section>
+    </div>
+  }
 } @else {
   <router-outlet></router-outlet>
 }

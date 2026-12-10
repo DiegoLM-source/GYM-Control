@@ -121,8 +121,84 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
   color: var(--app-muted);
   cursor: pointer;
+  font: inherit;
+
+  &:hover {
+    color: var(--app-primary);
+  }
+}
+
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(15 23 42 / 48%);
+}
+
+.settings-dialog {
+  width: min(520px, 100%);
+  padding: 22px;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--app-surface);
+  color: var(--app-text);
+  box-shadow: 0 24px 70px rgb(15 23 42 / 24%);
+
+  header,
+  .settings-option,
+  .settings-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  header {
+    margin-bottom: 20px;
+
+    h2 {
+      margin: 0 0 0 14px;
+    }
+
+    .menu-title {
+      padding: 0;
+    }
+  }
+
+  .settings-option {
+    padding: 14px 0;
+    border-top: 1px solid var(--app-border);
+    border-bottom: 1px solid var(--app-border);
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    small {
+      color: var(--app-muted);
+    }
+  }
+
+  .settings-link {
+    justify-content: flex-start;
+    padding-top: 16px;
+    color: var(--app-primary);
+    text-decoration: none;
+
+    span {
+      flex: 1;
+    }
+  }
 }
 
 .main-content {

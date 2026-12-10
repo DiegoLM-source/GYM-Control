@@ -6,7 +6,7 @@ Aplicación académica de gestión de gimnasio con Angular, Spring Boot y MongoD
 
 | Rol | Acceso |
 | --- | --- |
-| Socio | Registro público, planes activos, inscripción, simulación de pago y consulta de sus propios datos, membresías y pagos. |
+| Socio | Portal personal con planes, historial y comprobantes de pagos simulados, renovación/cancelación de membresía, avisos de vencimiento, rutina de entrenamiento y configuración de perfil/seguridad. |
 | Trabajador | Consulta operativa de socios, planes, membresías y entrenadores; registro de asistencias. |
 | Administrador | Gestión del gimnasio, registro de pagos, usuarios y permisos. |
 
@@ -65,7 +65,10 @@ La URL de la API del frontend está centralizada en [api-url.ts](./frontend/src/
 1. El socio crea una cuenta en `/registro`; el servidor asigna el rol `SOCIO`, cifra la contraseña con BCrypt y devuelve un token de sesión.
 2. El socio selecciona un plan activo. La membresía queda en `PENDIENTE_PAGO`, sin iniciar todavía su vigencia.
 3. Al elegir **Simular pago**, el backend registra un pago ficticio por el precio contratado y activa la membresía. Las fechas empiezan el día de la simulación.
-4. No se solicitan datos de tarjeta, no se conecta una pasarela y no se mueve dinero.
+4. Una renovación pagada antes del vencimiento queda programada para iniciar al día siguiente del periodo vigente. Si la membresía ya venció o fue cancelada, inicia el día del pago.
+5. El socio puede cancelar una membresía inmediatamente. Los comprobantes son informativos, imprimibles y guardables como PDF desde el navegador; nunca representan un cobro real.
+6. El portal muestra avisos al acercarse el vencimiento (desde siete días antes). Las rutinas son privadas por socio y contienen día, ejercicio, series, repeticiones y notas.
+7. No se solicitan datos de tarjeta, no se conecta una pasarela y no se mueve dinero. No se envían notificaciones por correo.
 
 El administrador crea cuentas de trabajadores y administradores desde **Usuarios**. Para un socio que ya tenga una ficha, el administrador puede habilitar su acceso desde esa misma pantalla; se usa el correo de la ficha y una contraseña inicial definida allí. El registro público nunca permite escoger un rol.
 
@@ -81,6 +84,8 @@ No se convierten automáticamente los registros antiguos de membresías. Antes d
 - `GET /api/mi-cuenta`, `GET /api/mi-cuenta/membresias`, `GET /api/mi-cuenta/pagos`
 - `POST /api/mi-cuenta/inscripciones`
 - `POST /api/mi-cuenta/membresias/{id}/pago-simulado`
+- `POST /api/mi-cuenta/membresias/{id}/renovar`, `PATCH /api/mi-cuenta/membresias/{id}/cancelar`
+- `GET/PUT/DELETE /api/mi-cuenta/rutina`
 - Operaciones administrativas bajo `/api/socios`, `/api/planes`, `/api/membresias`, `/api/pagos`, `/api/asistencias`, `/api/entrenadores` y `/api/usuarios`
 
 ## Verificación

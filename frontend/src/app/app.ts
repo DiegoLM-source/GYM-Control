@@ -36,6 +36,7 @@ export class App {
   darkMode = false;
   sidenavOpened = true;
   isMobile = false;
+  settingsOpen = false;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -95,6 +96,14 @@ export class App {
 
   toggleSidenav(): void {
     this.sidenavOpened = !this.sidenavOpened;
+  }
+
+  abrirConfiguracion(): void {
+    this.settingsOpen = true;
+  }
+
+  cerrarConfiguracion(): void {
+    this.settingsOpen = false;
   }
 
   @HostListener('window:resize')

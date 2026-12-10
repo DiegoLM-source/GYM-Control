@@ -14,4 +14,6 @@ public interface PagoRepository extends MongoRepository<Pago, String> {
     boolean existsByMembresiaId(String membresiaId);
 
     List<Pago> findBySocioId(String socioId);
+
+    List<Pago> findBySocioIdOrderByFechaPagoDesc(String socioId);
 }

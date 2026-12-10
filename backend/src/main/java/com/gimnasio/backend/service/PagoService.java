@@ -48,7 +48,7 @@ public class PagoService {
     }
 
     public List<Pago> obtenerPagosPorSocio(String socioId) {
-        return pagoRepository.findBySocioId(socioId);
+        return pagoRepository.findBySocioIdOrderByFechaPagoDesc(socioId);
     }
 
     public Pago obtenerPago(String id) {
