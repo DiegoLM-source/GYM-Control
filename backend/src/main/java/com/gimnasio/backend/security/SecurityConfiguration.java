@@ -2,6 +2,7 @@ package com.gimnasio.backend.security;
 
 import java.util.List;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -61,7 +62,7 @@ public class SecurityConfiguration {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/api/auth/registro", "/api/auth/login").permitAll()
+                        .requestMatchers(SecurityConfiguration::isPublicAuthRequest).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/planes/activos").permitAll()
                         .requestMatchers("/api/mi-cuenta/**").hasRole("SOCIO")
                         .requestMatchers("/api/usuarios/**", "/api/pagos/**")
@@ -91,6 +92,16 @@ public class SecurityConfiguration {
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class)
                 .build();
+    }
+
+    private static boolean isPublicAuthRequest(HttpServletRequest request) {
+        String contextPath = request.getContextPath();
+        String requestUri = request.getRequestURI();
+        String path = requestUri.startsWith(contextPath)
+                ? requestUri.substring(contextPath.length())
+                : requestUri;
+        return HttpMethod.POST.matches(request.getMethod())
+                && (path.equals("/api/auth/registro") || path.equals("/api/auth/login"));
     }
 
     @Bean

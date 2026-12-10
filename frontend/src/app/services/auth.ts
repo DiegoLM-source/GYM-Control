@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Observable, catchError, map, of, tap, throwError } from 'rxjs';
+import { Observable, catchError, map, of, tap, throwError, timeout } from 'rxjs';
 import { API_URL } from './api-url';
 
 export type RolUsuario = 'SOCIO' | 'TRABAJADOR' | 'ADMINISTRADOR';
@@ -31,6 +31,7 @@ export interface RegistroSocio {
 
 const TOKEN_KEY = 'gym.access-token';
 const USER_KEY = 'gym.current-user';
+const LOGIN_TIMEOUT_MS = 90_000;
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -47,7 +48,10 @@ export class AuthService {
   login(correo: string, password: string): Observable<Usuario> {
     return this.http
       .post<AuthResponse>(`${API_URL}/auth/login`, { correo, password })
-      .pipe(map((response) => this.saveSession(response)));
+      .pipe(
+        timeout({ first: LOGIN_TIMEOUT_MS }),
+        map((response) => this.saveSession(response)),
+      );
   }
 
   register(datos: RegistroSocio): Observable<Usuario> {

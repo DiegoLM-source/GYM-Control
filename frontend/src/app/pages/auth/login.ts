@@ -33,10 +33,12 @@ export class LoginComponent {
           : this.auth.defaultRoute();
         void this.router.navigateByUrl(destino);
       },
-      error: (error: { error?: { detail?: string; message?: string } }) => {
-        this.error = error.error?.detail
-          || error.error?.message
-          || 'No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo.';
+      error: (error: { name?: string; error?: { detail?: string; message?: string } }) => {
+        this.error = error.name === 'TimeoutError'
+          ? 'El servidor tardó demasiado en responder. Inténtalo de nuevo.'
+          : error.error?.detail
+            || error.error?.message
+            || 'No se pudo iniciar sesión. Revisa tus datos e inténtalo de nuevo.';
         this.enviando = false;
       },
       complete: () => {
