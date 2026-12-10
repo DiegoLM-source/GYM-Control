@@ -95,9 +95,28 @@ public class SecurityConfiguration {
     }
 
     private static boolean isPublicAuthRequest(HttpServletRequest request) {
-        String path = request.getRequestURI();
-        return HttpMethod.POST.matches(request.getMethod())
-                && (path.endsWith("/api/auth/registro") || path.endsWith("/api/auth/login"));
+        if (!HttpMethod.POST.matches(request.getMethod())) {
+            return false;
+        }
+
+        return isPublicAuthPath(request.getRequestURI())
+                || isPublicAuthPath(request.getServletPath())
+                || isPublicAuthPath(request.getPathInfo());
+    }
+
+    private static boolean isPublicAuthPath(String path) {
+        if (path == null) {
+            return false;
+        }
+
+        while (path.length() > 1 && path.endsWith("/")) {
+            path = path.substring(0, path.length() - 1);
+        }
+
+        return path.endsWith("/api/auth/registro")
+                || path.endsWith("/api/auth/login")
+                || path.endsWith("/auth/registro")
+                || path.endsWith("/auth/login");
     }
 
     @Bean
