@@ -42,7 +42,7 @@ export class MiCuentaService {
     return this.http.post<Membresia>(`${MI_CUENTA_URL}/inscripciones`, { planId });
   }
 
-  pagarSimulado(membresiaId: string): Observable<Pago> {
+  registrarPago(membresiaId: string): Observable<Pago> {
     return this.http.post<Pago>(
       `${MI_CUENTA_URL}/membresias/${membresiaId}/pago-simulado`,
       {},

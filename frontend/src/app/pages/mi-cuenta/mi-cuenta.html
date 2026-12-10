@@ -58,9 +58,9 @@
               {{ formatoEstado(membresia.estado) }}
             </span>
             <button *ngIf="membresia.estado === 'PENDIENTE_PAGO'"
-              class="primary" type="button" (click)="simularPago(membresia)"
+              class="primary" type="button" (click)="pagarMembresia(membresia)"
               [disabled]="membresiaEnProceso === membresia.id">
-              {{ membresiaEnProceso === membresia.id ? 'Procesando…' : 'Simular pago' }}
+              {{ membresiaEnProceso === membresia.id ? 'Procesando…' : 'Pagar ahora' }}
             </button>
             <button *ngIf="puedeRenovar(membresia)" class="secondary" type="button"
               (click)="abrirRenovacion(membresia)">Renovar</button>
@@ -77,8 +77,8 @@
       </section>
 
       <section class="panel simulation-note">
-        <strong>Entorno académico: pago simulado</strong>
-        <p>Al confirmar, se registra una aprobación ficticia y se activa o programa la membresía. No ingreses datos de tarjeta; no se realiza ningún cobro.</p>
+        <strong>Pago en modo de prueba</strong>
+        <p>Al confirmar, se registrará el pago y se activará o programará la membresía. Este entorno no procesa cobros reales; no ingreses datos de tarjeta.</p>
       </section>
 
       <section class="panel">
@@ -107,7 +107,7 @@
       <div class="section-heading">
         <div>
           <span class="eyebrow">HISTORIAL</span>
-          <h2>Mis pagos simulados</h2>
+          <h2>Historial de pagos</h2>
         </div>
       </div>
       <div class="empty" *ngIf="pagos.length === 0">Todavía no tienes pagos registrados.</div>
@@ -118,7 +118,7 @@
         <button class="secondary" type="button" (click)="verComprobante(pago)">Imprimir comprobante</button>
       </article>
       <p class="receipt-note" *ngIf="pagos.length">
-        Los comprobantes indican que el pago fue simulado. Desde la ventana de impresión puedes guardarlos como PDF.
+        Los comprobantes son registros informativos de prueba; no acreditan un cobro real. Puedes guardarlos como PDF.
       </p>
     </section>
 
@@ -215,7 +215,7 @@
         </option>
       </select>
     </label>
-    <p class="simulation-note">El pago requiere confirmación manual y es exclusivamente simulado.</p>
+    <p class="simulation-note">El pago requiere confirmación manual. Este entorno no procesa cobros reales.</p>
     <p class="notice error" *ngIf="error" role="alert">{{ error }}</p>
     <footer>
       <button type="button" class="secondary" (click)="modalRenovacion = false">Volver</button>

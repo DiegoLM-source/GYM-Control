@@ -1,12 +1,12 @@
 # Gym Control
 
-Aplicación académica de gestión de gimnasio con Angular, Spring Boot y MongoDB. Incluye cuentas con roles, operaciones administrativas y un flujo de membresía con pago exclusivamente simulado.
+Aplicación académica de gestión de gimnasio con Angular, Spring Boot y MongoDB. Incluye cuentas con roles, operaciones administrativas y pagos de membresía en modo de prueba, sin cobros reales.
 
 ## Roles
 
 | Rol | Acceso |
 | --- | --- |
-| Socio | Portal personal con planes, historial y comprobantes de pagos simulados, renovación/cancelación de membresía, avisos de vencimiento, rutina de entrenamiento y configuración de perfil/seguridad. |
+| Socio | Portal personal con planes, historial y comprobantes de pagos en modo de prueba, renovación/cancelación de membresía, avisos de vencimiento, rutina de entrenamiento y configuración de perfil/seguridad. |
 | Trabajador | Consulta operativa de socios, planes, membresías y entrenadores; registro de asistencias. |
 | Administrador | Gestión del gimnasio, registro de pagos, usuarios y permisos. |
 
@@ -60,13 +60,13 @@ Variables opcionales del backend:
 
 La URL de la API del frontend está centralizada en [api-url.ts](./frontend/src/app/services/api-url.ts).
 
-## Registro y pago simulado
+## Registro y pago en modo de prueba
 
 1. El socio crea una cuenta en `/registro`; el servidor asigna el rol `SOCIO`, cifra la contraseña con BCrypt y devuelve un token de sesión.
 2. El socio selecciona un plan activo. La membresía queda en `PENDIENTE_PAGO`, sin iniciar todavía su vigencia.
-3. Al elegir **Simular pago**, el backend registra un pago ficticio por el precio contratado y activa la membresía. Las fechas empiezan el día de la simulación.
+3. Al elegir **Pagar ahora**, el backend registra una operación de prueba por el precio contratado y activa la membresía. Este entorno no procesa cobros reales. Las fechas empiezan el día del registro.
 4. Una renovación pagada antes del vencimiento queda programada para iniciar al día siguiente del periodo vigente. Si la membresía ya venció o fue cancelada, inicia el día del pago.
-5. El socio puede cancelar una membresía inmediatamente. Los comprobantes son informativos, imprimibles y guardables como PDF desde el navegador; nunca representan un cobro real.
+5. El socio puede cancelar una membresía inmediatamente. Los comprobantes son informativos, imprimibles y guardables como PDF desde el navegador; no acreditan un cobro real.
 6. El portal muestra avisos al acercarse el vencimiento (desde siete días antes). Las rutinas son privadas por socio y contienen día, ejercicio, series, repeticiones y notas.
 7. No se solicitan datos de tarjeta, no se conecta una pasarela y no se mueve dinero. No se envían notificaciones por correo.
 

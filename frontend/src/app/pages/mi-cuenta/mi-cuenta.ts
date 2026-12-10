@@ -221,7 +221,7 @@ export class MiCuentaComponent implements OnInit {
       if (membresia.estado === 'PENDIENTE_PAGO') {
         resultado.push({
           tipo: 'warning',
-          texto: `Tienes un pago pendiente para ${membresia.nombrePlan}. Completa la simulación para activar o renovar.`,
+          texto: `Tienes un pago pendiente para ${membresia.nombrePlan}. Completa el pago para activar o renovar.`,
         });
       } else if (membresia.estado === 'PROGRAMADA' && membresia.fechaInicio) {
         resultado.push({
@@ -233,7 +233,7 @@ export class MiCuentaComponent implements OnInit {
         if (dias < 0) {
           resultado.push({
             tipo: 'warning',
-            texto: `Tu membresía ${membresia.nombrePlan} está vencida. Puedes renovarla con un pago simulado.`,
+            texto: `Tu membresía ${membresia.nombrePlan} está vencida. Puedes renovarla desde este panel.`,
           });
         } else if (dias <= 7) {
           resultado.push({
@@ -246,7 +246,7 @@ export class MiCuentaComponent implements OnInit {
       } else if (membresia.estado === 'VENCIDA') {
         resultado.push({
           tipo: 'warning',
-          texto: `Tu membresía ${membresia.nombrePlan} venció. Puedes renovarla con un pago simulado.`,
+          texto: `Tu membresía ${membresia.nombrePlan} venció. Puedes renovarla desde este panel.`,
         });
       }
     }
@@ -290,7 +290,7 @@ export class MiCuentaComponent implements OnInit {
     this.cuentaService.renovarMembresia(membresia.id, this.planRenovacionId).subscribe({
       next: () => {
         this.modalRenovacion = false;
-        this.mensaje = 'Renovación reservada. Completa el pago simulado para confirmar.';
+        this.mensaje = 'Renovación reservada. Completa el pago para confirmarla.';
         this.renovacionEnProceso = '';
         this.changeDetector.markForCheck();
         this.cargar();
@@ -308,7 +308,7 @@ export class MiCuentaComponent implements OnInit {
   cancelarMembresia(membresia: Membresia): void {
     if (!membresia.id || !this.puedeCancelar(membresia) || this.cancelacionEnProceso) return;
     if (typeof window !== 'undefined'
-      && !window.confirm('La membresía se cancelará inmediatamente. Un pago simulado permanecerá en el historial; no se realizó ningún cobro ni hay reembolso. ¿Deseas continuar?')) {
+      && !window.confirm('La membresía se cancelará inmediatamente. El registro del pago permanecerá en el historial; no se realizó ningún cobro real ni hay reembolso. ¿Deseas continuar?')) {
       return;
     }
     this.cancelacionEnProceso = membresia.id;
@@ -407,18 +407,18 @@ export class MiCuentaComponent implements OnInit {
         .simulation{margin-top:24px;padding:14px;background:#fff7e2;border-radius:8px}
         @media print{body{margin:0 auto}}
       </style></head><body>
-      <header><h1>GYM CONTROL</h1><p>Comprobante informativo · Pago simulado</p></header>
+      <header><h1>GYM CONTROL</h1><p>Comprobante informativo · Operación de prueba</p></header>
       <dl>
         <dt>Referencia</dt><dd>${contenido(pago.id)}</dd>
         <dt>Socio</dt><dd>${contenido(this.perfil?.nombre)} ${contenido(this.perfil?.apellido)}</dd>
         <dt>Documento</dt><dd>${contenido(this.perfil?.documento)}</dd>
         <dt>Plan</dt><dd>${contenido(pago.nombrePlan)}</dd>
-        <dt>Valor simulado</dt><dd>${contenido(this.formatoPrecio(pago.valor))}</dd>
+        <dt>Valor registrado</dt><dd>${contenido(this.formatoPrecio(pago.valor))}</dd>
         <dt>Fecha</dt><dd>${contenido(this.formatoFechaHora(pago.fechaPago))}</dd>
         <dt>Método</dt><dd>${contenido(pago.metodoPago)}</dd>
         <dt>Estado</dt><dd>${contenido(pago.estado)}</dd>
       </dl>
-      <p class="simulation">Este comprobante corresponde a una transacción ficticia. No se realizó ningún cobro ni debe usarse como comprobante fiscal.</p>
+      <p class="simulation">Este comprobante registra una operación de prueba; no hubo un cobro real y no tiene validez fiscal.</p>
       <script>window.onload=()=>window.print();</script></body></html>`);
     ventana.document.close();
     ventana.focus();
@@ -439,7 +439,7 @@ export class MiCuentaComponent implements OnInit {
     this.mensaje = '';
     this.cuentaService.inscribirse(plan.id ?? '').subscribe({
       next: () => {
-        this.mensaje = 'Plan reservado. Completa la simulación para activar tu membresía.';
+        this.mensaje = 'Plan reservado. Completa el pago para activar tu membresía.';
         this.planEnProceso = '';
         this.changeDetector.markForCheck();
         this.cargar();
@@ -454,14 +454,14 @@ export class MiCuentaComponent implements OnInit {
     });
   }
 
-  simularPago(membresia: Membresia): void {
+  pagarMembresia(membresia: Membresia): void {
     if (!membresia.id || this.membresiaEnProceso) return;
     this.membresiaEnProceso = membresia.id;
     this.error = '';
     this.mensaje = '';
-    this.cuentaService.pagarSimulado(membresia.id).subscribe({
+    this.cuentaService.registrarPago(membresia.id).subscribe({
       next: () => {
-        this.mensaje = 'Pago simulado aprobado. Tu membresía está activa.';
+        this.mensaje = 'Pago registrado correctamente. Tu membresía está activa.';
         this.membresiaEnProceso = '';
         this.changeDetector.markForCheck();
         this.cargar();
@@ -469,7 +469,7 @@ export class MiCuentaComponent implements OnInit {
       error: (error: { error?: { detail?: string; message?: string } }) => {
         this.error = error.error?.detail
           || error.error?.message
-          || 'No fue posible completar el pago simulado.';
+          || 'No fue posible completar el pago.';
         this.membresiaEnProceso = '';
         this.changeDetector.markForCheck();
       },

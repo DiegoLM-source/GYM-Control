@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { of } from 'rxjs';
+import { ActivatedRoute, ParamMap, Router, convertToParamMap } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
 import { MiCuentaService } from '../../services/mi-cuenta';
 import { PlanService } from '../../services/plan';
 import { MiCuentaComponent } from './mi-cuenta';
@@ -8,15 +8,24 @@ import { MiCuentaComponent } from './mi-cuenta';
 describe('MiCuentaComponent', () => {
   let component: MiCuentaComponent;
   let fixture: ComponentFixture<MiCuentaComponent>;
+  let sectionParams: BehaviorSubject<ParamMap>;
 
   beforeEach(async () => {
+    sectionParams = new BehaviorSubject(convertToParamMap({ section: 'ajustes' }));
     await TestBed.configureTestingModule({
       imports: [MiCuentaComponent],
       providers: [
         {
           provide: MiCuentaService,
           useValue: {
-            perfil: () => of(null),
+            perfil: () => of({
+              nombre: 'Ana',
+              apellido: 'García',
+              documento: '12345',
+              correo: 'ana@example.com',
+              telefono: '',
+              estado: 'ACTIVO',
+            }),
             membresias: () => of([]),
             pagos: () => of([]),
             rutina: () => of(null),
@@ -25,7 +34,7 @@ describe('MiCuentaComponent', () => {
         { provide: PlanService, useValue: { obtenerPlanesActivos: () => of([]) } },
         {
           provide: ActivatedRoute,
-          useValue: { queryParamMap: of(convertToParamMap({ section: 'ajustes' })) },
+          useValue: { queryParamMap: sectionParams.asObservable() },
         },
         { provide: Router, useValue: { navigate: vi.fn().mockResolvedValue(true) } },
       ],
@@ -65,5 +74,33 @@ describe('MiCuentaComponent', () => {
     ];
 
     expect(component.avisos.some((aviso) => aviso.texto.includes('vence en 7 días'))).toBe(true);
+  });
+
+  it('uses a natural pay action while disclosing that no real charges are processed', async () => {
+    component.membresias = [
+      {
+        socioId: 'socio-1',
+        nombreSocio: 'Ana García',
+        documentoSocio: '12345',
+        planId: 'plan-1',
+        nombrePlan: 'Mensual',
+        duracionDiasContratada: 30,
+        fechaInicio: null,
+        fechaVencimiento: null,
+        precioContratado: 89900,
+        estado: 'PENDIENTE_PAGO',
+      },
+    ];
+    sectionParams.next(convertToParamMap({ section: 'resumen' }));
+    await fixture.whenStable();
+    fixture.detectChanges(false);
+
+    expect(component.seccion).toBe('resumen');
+    expect(component.cargando).toBe(false);
+    expect(component.error).toBe('');
+    const contenido = fixture.nativeElement.textContent as string;
+    expect(contenido).toContain('Pagar ahora');
+    expect(contenido).toContain('no procesa cobros reales');
+    expect(contenido.toLowerCase()).not.toContain('simulad');
   });
 });
